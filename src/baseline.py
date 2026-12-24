@@ -1,4 +1,5 @@
 import numpy as np, pandas as pd
+from pathlib import Path
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import Ridge
@@ -8,7 +9,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 SEED = 42
-train, test = pd.read_csv("train.csv"), pd.read_csv("test.csv")
+DATA = Path(__file__).resolve().parent.parent / "data"
+train, test = pd.read_csv(DATA / "train.csv"), pd.read_csv(DATA / "test.csv")
 X, y = train.drop(columns=["id", "stress_index"]), train["stress_index"]
 cat = ["weather_condition", "driver_experience_level"]
 num = [c for c in X.columns if c not in cat]
@@ -29,5 +31,5 @@ for name, model in models.items():
 
 best = min(scores, key=scores.get)
 pred = make_pipeline(prep, models[best]).fit(X, y).predict(test.drop(columns="id")).clip(0, 100)
-pd.DataFrame({"id": test["id"], "stress_index": pred.round(2)}).to_csv("submission.csv", index=False)
+pd.DataFrame({"id": test["id"], "stress_index": pred.round(2)}).to_csv(DATA / "submission.csv", index=False)
 print("saved submission.csv using", best)
